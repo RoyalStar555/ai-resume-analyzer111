@@ -15,12 +15,23 @@ export type JobComparator<T> = (a: T, b: T) => number;
 
 const toEpoch = (v: ResumeJob["created_at"]): number => {
   const t = v instanceof Date ? v.getTime() : typeof v === "number" ? v : Date.parse(v);
-  return Number.isFinite(t) ? t : Number.MAX_SAFE_INTEGER;
+  if (!Number.isFinite(t)) throw new RangeError("Resume job created_at must be a valid timestamp.");
+  return t;
+};
+
+const assertValidJob = (job: ResumeJob): void => {
+  if (!Number.isSafeInteger(job.priority_score)) {
+    throw new RangeError("Resume job priority_score must be a safe integer.");
+  }
+  toEpoch(job.created_at);
 };
 
 /** Lower priority_score first; ties broken FIFO by created_at. */
-export const compareResumeJobs: JobComparator<ResumeJob> = (a, b) =>
-  a.priority_score - b.priority_score || toEpoch(a.created_at) - toEpoch(b.created_at);
+export const compareResumeJobs: JobComparator<ResumeJob> = (a, b) => {
+  assertValidJob(a);
+  assertValidJob(b);
+  return a.priority_score - b.priority_score || toEpoch(a.created_at) - toEpoch(b.created_at);
+};
 
 export class MinHeap<T extends ResumeJob = ResumeJob> {
   private readonly heap: T[];
@@ -28,6 +39,7 @@ export class MinHeap<T extends ResumeJob = ResumeJob> {
 
   constructor(items: readonly T[] = [], compare: JobComparator<T> = compareResumeJobs) {
     this.compare = compare;
+    items.forEach(assertValidJob);
     this.heap = [...items];
     this.heapify();
   }
@@ -45,15 +57,16 @@ export class MinHeap<T extends ResumeJob = ResumeJob> {
   }
 
   insert(item: T): void {
+    assertValidJob(item);
     this.heap.push(item);
     this.siftUp(this.heap.length - 1);
   }
 
   extractMin(): T | undefined {
-    if (this.heap.length === 0) return undefined;
     const min = this.heap[0];
-    const last = this.heap.pop() as T;
-    if (this.heap.length > 0) {
+    if (min === undefined) return undefined;
+    const last = this.heap.pop();
+    if (this.heap.length > 0 && last !== undefined) {
       this.heap[0] = last;
       this.siftDown(0);
     }

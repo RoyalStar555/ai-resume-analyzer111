@@ -21,12 +21,14 @@ export class PDFParser implements IDocumentParser {
 
   /** Stub: subclasses plug in pdfjs / OCR engines. */
   protected async extractRaw(_fileBuffer: ArrayBuffer): Promise<string> {
-    return "";
+    throw new DocumentParseError("PDF text extraction is not implemented by the base parser.");
   }
 
   async extractText(fileBuffer: ArrayBuffer): Promise<string> {
     this.validate(fileBuffer);
     const raw = await this.extractRaw(fileBuffer);
-    return raw.replace(/\s+/g, " ").trim();
+    const text = raw.replace(/\s+/g, " ").trim();
+    if (!text) throw new DocumentParseError("No readable text was extracted from the PDF.");
+    return text;
   }
 }

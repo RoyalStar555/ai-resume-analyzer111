@@ -11,7 +11,12 @@ export class SemanticCache {
   private readonly memory = new Map<string, CachedAnalysis>();
 
   // Loosely typed: `composite_hash` is a planned column not yet in generated types.
-  constructor(private readonly client: SupabaseClient) {}
+  constructor(
+    private readonly client: SupabaseClient,
+    private readonly userId: string,
+  ) {
+    if (!userId.trim()) throw new TypeError("SemanticCache requires an authenticated user ID.");
+  }
 
   async generateCompositeHash(pdfBuffer: ArrayBuffer, jobDescription: string): Promise<string> {
     const jd = new TextEncoder().encode(`\u0000${jobDescription.trim().replace(/\s+/g, " ")}`);
@@ -29,11 +34,13 @@ export class SemanticCache {
     const { data, error } = await this.client
       .from("analyses")
       .select("id, parsed_profile, score_matrix")
+      .eq("user_id", this.userId)
       .eq("composite_hash", hash)
       .eq("status", "completed")
       .limit(1)
       .maybeSingle();
-    if (error || !data) return null;
+    if (error) throw new Error("Analysis cache lookup failed.", { cause: error });
+    if (!data) return null;
     const result = data as CachedAnalysis;
     this.memory.set(hash, result);
     return result;

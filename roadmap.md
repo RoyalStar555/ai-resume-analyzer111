@@ -14,3 +14,4 @@
 - [x] Phase 1: add cookie-verified server identity and role resolution; preserve local client session compatibility
 - [x] Phase 1: add login redirect and protected recruiter/admin placeholder routes
 - [x] Phase 1: add dashboard timer/abort cleanup without changing analysis UI
+- [x] Phase 3, Strike 1: harden the priority queue, user-scoped semantic cache, PDF parser contract, and retrying batch orchestrator without changing dashboard or recruiter UI
