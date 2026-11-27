@@ -15,6 +15,27 @@
       "when": 1791387269295,
       "tag": "0001_enterprise_identity_and_analyses",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795792217083,
+      "tag": "0002_extend_recruiter_analysis_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795792297663,
+      "tag": "0003_allow_owner_cleanup_of_ingested_resumes",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795792386703,
+      "tag": "0004_scope_recruiter_analysis_organizations",
+      "breakpoints": true
     }
   ]
 }

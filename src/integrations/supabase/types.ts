@@ -16,33 +16,65 @@ export type Database = {
     Tables: {
       analyses: {
         Row: {
+          attempts: number
+          cache_hit: boolean
+          composite_hash: string | null
+          created_at: string
           id: string
           job_description: string
+          last_error: string | null
+          next_retry_at: string | null
+          org_id: string | null
           parsed_profile: Json | null
+          priority_score: number
           resume_storage_path: string | null
           score_matrix: Json | null
           status: string
           user_id: string
         }
         Insert: {
+          attempts?: number
+          cache_hit?: boolean
+          composite_hash?: string | null
+          created_at?: string
           id?: string
           job_description: string
+          last_error?: string | null
+          next_retry_at?: string | null
+          org_id?: string | null
           parsed_profile?: Json | null
+          priority_score?: number
           resume_storage_path?: string | null
           score_matrix?: Json | null
           status?: string
           user_id: string
         }
         Update: {
+          attempts?: number
+          cache_hit?: boolean
+          composite_hash?: string | null
+          created_at?: string
           id?: string
           job_description?: string
+          last_error?: string | null
+          next_retry_at?: string | null
+          org_id?: string | null
           parsed_profile?: Json | null
+          priority_score?: number
           resume_storage_path?: string | null
           score_matrix?: Json | null
           status?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "analyses_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       organizations: {
         Row: {
@@ -198,7 +230,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_assign_analysis_org: { Args: { _org_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
