@@ -1,8 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Target, FileSearch, Zap } from "lucide-react";
+import { getServerIdentity } from "@/lib/identity.functions";
 
 export const Route = createFileRoute("/")({
+  beforeLoad: async () => {
+    const identity = await getServerIdentity();
+    if (identity) throw redirect({ to: "/dashboard" });
+    throw redirect({ to: "/login", search: { redirect: undefined } });
+  },
   head: () => ({
     meta: [
       { title: "ATS Lens — AI Resume Optimizer that beats ATS filters" },

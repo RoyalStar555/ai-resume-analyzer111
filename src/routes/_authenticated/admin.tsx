@@ -3,7 +3,7 @@ import { Shield } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: ({ context }) => {
-    if (context.role !== "admin") throw redirect({ to: "/dashboard" });
+    if (context.role !== "supreme_controller" && context.role !== "admin") throw redirect({ to: "/dashboard" });
   },
   head: () => ({
     meta: [

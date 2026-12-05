@@ -29,6 +29,7 @@ function parseRequestCookies(cookieHeader: string | null) {
 
 function createRequestSupabase(url: string, key: string) {
   const request = getRequest();
+  const isHttps = new URL(request.url).protocol === "https:";
   setResponseHeader("Cache-Control", "private, no-store");
   return createServerClient<Database>(url, key, {
     cookies: {
@@ -38,8 +39,8 @@ function createRequestSupabase(url: string, key: string) {
           setCookie(name, value, {
             ...options,
             httpOnly: true,
-            secure: new URL(request.url).protocol === "https:",
-            sameSite: "lax",
+            secure: isHttps,
+            sameSite: isHttps ? "none" : "lax",
             path: "/",
           });
         }
@@ -63,8 +64,11 @@ function resolveCloudConfig() {
   return { url: url as string, key: key as string };
 }
 
-async function resolveIdentity(supabase: SupabaseClient<Database>): Promise<ServerIdentity | null> {
-  const { data, error } = await supabase.auth.getUser();
+async function resolveIdentity(
+  supabase: SupabaseClient<Database>,
+  accessToken?: string,
+): Promise<ServerIdentity | null> {
+  const { data, error } = await supabase.auth.getUser(accessToken);
   if (error) console.error("Supabase Auth Error:", error.message);
   if (error || !data.user) return null;
 
@@ -115,7 +119,9 @@ async function resolveIdentity(supabase: SupabaseClient<Database>): Promise<Serv
 
 export const getServerIdentity = createServerFn({ method: "GET" }).handler(async () => {
   const { url, key } = resolveCloudConfig();
-  return resolveIdentity(createRequestSupabase(url, key));
+  const authorization = getRequest().headers.get("authorization");
+  const accessToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  return resolveIdentity(createRequestSupabase(url, key), accessToken);
 });
 
 export const establishServerSession = createServerFn({ method: "POST" })
@@ -144,9 +150,10 @@ export const clearServerSession = createServerFn({ method: "POST" }).handler(asy
   const request = getRequest();
   const supabase = createRequestSupabase(url, key);
   await supabase.auth.signOut();
+  const isHttps = new URL(request.url).protocol === "https:";
   for (const { name } of parseRequestCookies(request.headers.get("cookie"))) {
     if (name.startsWith("sb-") && name.includes("auth-token")) {
-      deleteCookie(name, { path: "/", sameSite: "lax" });
+      deleteCookie(name, { path: "/", secure: isHttps, sameSite: isHttps ? "none" : "lax" });
     }
   }
   return { ok: true };

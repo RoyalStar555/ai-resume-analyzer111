@@ -1,4 +1,4 @@
-import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, BarChart3, ShieldCheck } from "lucide-react";
@@ -33,6 +33,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
+  const router = useRouter();
   const { redirect: redirectPath } = Route.useSearch();
   const establishSessionFn = useServerFn(establishServerSession);
   const [email, setEmail] = useState("");
@@ -49,6 +50,7 @@ function LoginPage() {
         await establishSessionFn({
           data: { accessToken: session.access_token, refreshToken: session.refresh_token },
         });
+        await router.invalidate();
         if (!cancelled) await navigate({ to: "/dashboard" });
       } catch {
         // Keep the sign-in form available if an old browser session cannot be renewed.
@@ -57,7 +59,7 @@ function LoginPage() {
     return () => {
       cancelled = true;
     };
-  }, [establishSessionFn, navigate]);
+  }, [establishSessionFn, navigate, router]);
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -86,6 +88,7 @@ function LoginPage() {
           data: { accessToken: data.session.access_token, refreshToken: data.session.refresh_token },
         });
       }
+      await router.invalidate();
       toast.dismiss();
       toast.success(isCreatingAccount ? "Account created." : "Welcome back.");
       await navigate({ to: safeDestination(redirectPath) });

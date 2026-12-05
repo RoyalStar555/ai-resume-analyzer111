@@ -191,6 +191,12 @@ function Dashboard() {
   const jdValid = jd.trim().length >= 20;
 
   useEffect(() => {
+    if (window.location.hash !== "#recruiter-role-required") return;
+    toast.error("Recruiter access is required for the Recruiter Pipeline.");
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
+  }, []);
+
+  useEffect(() => {
     if (!isAnalyzing) return;
 
     const intervalId = window.setInterval(() => {
