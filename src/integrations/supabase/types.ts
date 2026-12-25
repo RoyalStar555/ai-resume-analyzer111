@@ -32,6 +32,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           cache_hit?: boolean
@@ -81,6 +82,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -98,6 +100,7 @@ export type Database = {
           job_description: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -115,7 +118,7 @@ export type Database = {
       resumes: {
         Row: {
           ab_test_id: string | null
-          analysis: Json
+          analysis: NonNullable<Json>
           ats_score: number
           created_at: string
           filename: string | null
@@ -130,9 +133,10 @@ export type Database = {
           user_id: string
           variant_label: string | null
         }
+        ComputedFields: never
         Insert: {
           ab_test_id?: string | null
-          analysis: Json
+          analysis: NonNullable<Json>
           ats_score: number
           created_at?: string
           filename?: string | null
@@ -149,7 +153,7 @@ export type Database = {
         }
         Update: {
           ab_test_id?: string | null
-          analysis?: Json
+          analysis?: NonNullable<Json>
           ats_score?: number
           created_at?: string
           filename?: string | null
@@ -171,17 +175,18 @@ export type Database = {
           benchmark_year: number
           created_at: string
           id: string
-          percentile_cut_points: Json
+          percentile_cut_points: NonNullable<Json>
           role_label: string
           role_slug: string
           sample_size: number | null
           source: string | null
         }
+        ComputedFields: never
         Insert: {
           benchmark_year: number
           created_at?: string
           id?: string
-          percentile_cut_points: Json
+          percentile_cut_points: NonNullable<Json>
           role_label: string
           role_slug: string
           sample_size?: number | null
@@ -191,7 +196,7 @@ export type Database = {
           benchmark_year?: number
           created_at?: string
           id?: string
-          percentile_cut_points?: Json
+          percentile_cut_points?: NonNullable<Json>
           role_label?: string
           role_slug?: string
           sample_size?: number | null
@@ -205,6 +210,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           org_id?: string | null
           role?: string
