@@ -50,13 +50,17 @@ export const processQueuedBatch = createServerFn({ method: "POST" })
     if (roleRow.role === "recruiter" && !roleRow.org_id) {
       throw new Error("A recruiter organization must be assigned before processing candidates.");
     }
+    const recruiterOrgId = roleRow.role === "recruiter" ? roleRow.org_id : null;
+    if (roleRow.role === "recruiter" && !recruiterOrgId) {
+      throw new Error("A recruiter organization must be assigned before processing candidates.");
+    }
 
     const now = new Date().toISOString();
-    const queuedBase = supabase.from("analyses").select("*").eq("user_id", userId).eq("status", "queued");
-    const retryBase = supabase.from("analyses").select("*").eq("user_id", userId).eq("status", "retry_scheduled")
+    const queuedBase = supabase.from("analyses").select("*").eq("status", "queued");
+    const retryBase = supabase.from("analyses").select("*").eq("status", "retry_scheduled")
       .or(`next_retry_at.is.null,next_retry_at.lte.${now}`);
-    const queuedQuery = roleRow.role === "recruiter" ? queuedBase.eq("org_id", roleRow.org_id) : queuedBase;
-    const retryQuery = roleRow.role === "recruiter" ? retryBase.eq("org_id", roleRow.org_id) : retryBase;
+    const queuedQuery = recruiterOrgId ? queuedBase.eq("org_id", recruiterOrgId) : queuedBase;
+    const retryQuery = recruiterOrgId ? retryBase.eq("org_id", recruiterOrgId) : retryBase;
     const [queuedResult, retryResult] = await Promise.all([
       queuedQuery.order("priority_score", { ascending: true }).order("created_at", { ascending: true }).limit(BATCH_SIZE),
       retryQuery.order("priority_score", { ascending: true }).order("created_at", { ascending: true }).limit(BATCH_SIZE),
@@ -75,9 +79,9 @@ export const processQueuedBatch = createServerFn({ method: "POST" })
       const { data: claimedRows, error: claimError } = await supabase
         .from("analyses")
         .update({ status: "processing" })
-        .eq("user_id", userId)
         .in("id", selected.map((job) => job.id))
         .in("status", ["queued", "retry_scheduled"])
+        ...(recruiterOrgId ? { eq: undefined } : {})
         .select("*");
       if (claimError) throw new Error("Unable to claim queued analyses.");
 
